@@ -7,7 +7,8 @@ const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 // Builds an ES module that takes React from the IDE and
 // brings the rest, its styles included.
 export default defineConfig({
-  publicDir: false,
+  // The page at the address of the plugin.
+  publicDir: "site",
   define: { "process.env.NODE_ENV": '"production"' },
   esbuild: { jsx: "automatic" },
   css: {

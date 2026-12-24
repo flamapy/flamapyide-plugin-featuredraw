@@ -1,7 +1,7 @@
 name: Publish the plugin
 
-# Tests every change, and serves main at
-# https://www.flamapy.org/flamapyide-plugin-featuredraw/featuredraw.js
+# Tests every change, and serves main, with the page of site/, at
+# https://www.flamapy.org/flamapyide-plugin-featuredraw/
 on:
   push:
     branches: [main]
@@ -40,7 +40,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}featuredraw.js
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4

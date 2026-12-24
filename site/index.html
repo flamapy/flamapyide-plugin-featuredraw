@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FeatureDraw plugin for the flamapy IDE</title>
+    <link rel="icon" href="data:," />
+    <meta name="description" content="Draw a feature model, change it from the drawing, and see the results of its analysis in it." />
+    <style>
+      :root {
+        --text: #111418;
+        --soft: #5a6472;
+        --line: #dde1e7;
+        --back: #ffffff;
+        --panel: #f6f7f9;
+        --blue: #1f5fe0;
+        --red: #c62828;
+        --orange: #b45309;
+        --green: #15803d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: #e5e7eb;
+          --soft: #9aa4b2;
+          --line: #2d3139;
+          --back: #101114;
+          --panel: #191b20;
+          --blue: #82aaff;
+          --red: #ff8a80;
+          --orange: #fbbf5c;
+          --green: #6ee08f;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--back);
+        color: var(--text);
+        font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main { max-width: 860px; margin: 0 auto; padding: 56px 20px 40px; }
+      h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; }
+      h2 { font-size: 22px; margin: 48px 0 12px; }
+      p { margin: 0 0 14px; }
+      a { color: var(--blue); }
+      .lead { font-size: 19px; color: var(--soft); }
+      .address { display: flex; gap: 8px; margin: 8px 0 14px; }
+      .address code {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+      button {
+        font: inherit;
+        font-size: 15px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      code, kbd { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; }
+      kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+      ol, ul { padding-left: 22px; margin: 0 0 14px; }
+      li { margin-bottom: 6px; }
+      figure { margin: 24px 0; }
+      img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+      figcaption { margin-top: 8px; font-size: 15px; color: var(--soft); }
+      .table { overflow-x: auto; margin-bottom: 18px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { font-size: 15px; color: var(--soft); font-weight: 600; }
+      .red { color: var(--red); } .orange { color: var(--orange); } .green { color: var(--green); }
+      .red, .orange, .green { font-weight: 600; }
+      footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; color: var(--soft); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>FeatureDraw plugin for the flamapy IDE</h1>
+      <p class="lead">
+        It adds a Draw tab to the IDE. There you see your feature model as a diagram, change it, find
+        the features that an analysis reports, and export it for a paper.
+      </p>
+
+      <h2 id="load">Load it in the IDE</h2>
+      <ol>
+        <li>Open the <a href="https://ide-preview.flamapy.org/">preview of the flamapy IDE</a>.</li>
+        <li>Open the Plugins view, the puzzle icon on the left, and allow loading plugins from a URL.</li>
+        <li>
+          Paste this address and load it:
+          <div class="address">
+            <code id="address">https://www.flamapy.org/flamapyide-plugin-featuredraw/featuredraw.js</code>
+            <button type="button" id="copy">Copy</button>
+          </div>
+        </li>
+        <li>Open a model, and then the Draw tab.</li>
+      </ol>
+      <p>
+        Your model stays in your browser: the plugin draws what the IDE has read there, and sends
+        nothing anywhere. If the IDE is too old for the plugin, the Plugins view says so.
+      </p>
+
+      <figure>
+        <img src="editing.png" width="1200" height="760" alt="The Draw tab with a feature model. A feature is selected, and over it there are buttons to rename it, add a feature below it, make it mandatory and delete it." />
+        <figcaption>The buttons over the selected feature change the model.</figcaption>
+      </figure>
+
+      <h2 id="change">Change the model</h2>
+      <p>Select a feature to see what you can do with it.</p>
+      <div class="table">
+        <table>
+          <tr><th>To</th><th>Do this</th></tr>
+          <tr><td>Rename it</td><td>Double click its name, or press <kbd>F2</kbd>. The constraints get the new name too.</td></tr>
+          <tr><td>Add a feature</td><td>Choose <b>Add below…</b>, write its name, and pick its group: <code>mandatory</code>, <code>optional</code>, <code>or</code> or <code>alternative</code>.</td></tr>
+          <tr><td>Make it mandatory or optional</td><td>Use the button with that name. Features in other groups, such as <code>alternative</code>, do not have it.</td></tr>
+          <tr><td>Delete it</td><td>Press <kbd>Delete</kbd>. If other features or constraints go with it, you see them first.</td></tr>
+          <tr><td>Undo, redo</td><td><kbd>Ctrl</kbd> <kbd>Z</kbd> and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd>, or <kbd>⌘</kbd> on a Mac.</td></tr>
+        </table>
+      </div>
+      <p>
+        The drawing and the text in the Source tab are the same model. A change in the drawing
+        rewrites only the lines it affects, so your comments stay, and what you write in the text
+        shows up in the drawing. While the text has errors, the drawing keeps the last model without
+        them and cannot change it.
+      </p>
+      <p>Group types, constraints, attributes and the parent of a feature are changed in the text for now.</p>
+
+      <h2 id="results">See the results of an analysis</h2>
+      <p>Run an operation from the menus of the IDE, and the Draw tab marks the features in its result:</p>
+      <ul>
+        <li><span class="red">Red</span> for dead features, which no product can have.</li>
+        <li><span class="orange">Orange</span> for false optional ones, which look optional but are not.</li>
+        <li><span class="green">Green</span> for other lists, such as the core features or a configuration.</li>
+      </ul>
+      <p><b>Go to</b> takes you from one to the next in a large model. The marks go when the model changes.</p>
+
+      <figure>
+        <img src="marks.png" width="1200" height="760" alt="The same model after looking for dead features. The dead one has a red border, and a panel names it." />
+        <figcaption>The result of Dead features.</figcaption>
+      </figure>
+
+      <h2 id="export">Arrange and export it</h2>
+      <p>
+        Drag the boxes where you want them. The IDE remembers their places, and <b>Reset layout</b>
+        goes back to the automatic ones. <b>Export…</b> makes an SVG, PNG, JPG or PDF, with a legend
+        and the constraints if you want them.
+      </p>
+
+      <footer>
+        <p>
+          The canvas comes from <a href="https://github.com/diverso-lab/featuredraw">FeatureDraw</a>,
+          by David Romero. The plugin is free software under the LGPL 3.0:
+          <a href="https://github.com/flamapy/flamapyide-plugin-featuredraw">code</a>,
+          <a href="https://github.com/flamapy/flamapyide-plugin-featuredraw/issues">problems and ideas</a>,
+          <a href="https://www.flamapy.org/">flamapy</a>.
+        </p>
+      </footer>
+    </main>
+    <script>
+      const button = document.getElementById("copy");
+      button.addEventListener("click", async () => {
+        const address = document.getElementById("address");
+        try {
+          await navigator.clipboard.writeText(address.textContent);
+          button.textContent = "Copied";
+          setTimeout(() => (button.textContent = "Copy"), 2000);
+        } catch {
+          getSelection().selectAllChildren(address);
+        }
+      });
+    </script>
+  </body>
+</html>
