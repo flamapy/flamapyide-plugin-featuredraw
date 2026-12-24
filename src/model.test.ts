@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { constraintLines, modelFromTree } from "./model";
+import { constraintLines, modelFromTree, renamed } from "./model";
 import { feature } from "./testTree";
 
 describe("the model of the canvas", () => {
@@ -59,4 +59,9 @@ constraints
 `;
   expect(constraintLines(uvl)).toEqual(['A => "B // C"', "sum(cost) > 3"]);
   expect(constraintLines("features\n  constraintsOnly\n")).toEqual([]);
+});
+
+it("knows a feature by its new name", () => {
+  expect([...renamed(["A", "B", "C"], ["A", "X", "C"])]).toEqual([["X", "B"]]);
+  expect(renamed(["A", "B"], ["B", "A"]).size + renamed(["A"], ["A", "B"]).size).toBe(0);
 });

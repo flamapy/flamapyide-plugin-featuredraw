@@ -21,6 +21,10 @@ type State = {
   hideConstraints: boolean;
   /** Colour of the features to point out, by name (e.g. the result of an analysis). */
   highlights: ReadonlyMap<string, string>;
+  /** Gives a feature another name. Null when the model cannot be changed. */
+  rename: ((feature: string, newName: string) => void) | null;
+  /** The box where the user is writing a name. */
+  renamingId: string | null;
   /** The moves of the boxes, for undo and redo. */
   past: Places[];
   future: Places[];
@@ -47,6 +51,8 @@ const initial = {
   selectedEdgeId: null,
   hideConstraints: false,
   highlights: new Map<string, string>(),
+  rename: null,
+  renamingId: null,
   past: [],
   future: [],
 };

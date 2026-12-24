@@ -17,8 +17,10 @@ import CanvasLoader from "./CanvasLoader";
 import ConstraintEdge from "./ConstraintEdge";
 import { parseVisualConstraints } from "./constraintParser";
 
-function Inner() {
-  const { nodes, edges: rawEdges, onNodesChange, onEdgesChange, select, selectEdge, undo, redo } = useFM();
+type TextHistory = { undo(): void; redo(): void };
+
+function Inner({ text }: { text?: TextHistory }) {
+  const { nodes, edges: rawEdges, onNodesChange, onEdgesChange, select, selectEdge } = useFM();
   const constraints = useFM((s) => s.constraints);
   const hideConstraints = useFM((s) => s.hideConstraints);
   const selectedEdgeId = useFM((s) => s.selectedEdgeId);
@@ -74,6 +76,10 @@ function Inner() {
   const rf = useReactFlow();
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // First the moves since the last change of the model, and then the changes of the model.
+  const undo = () => (useFM.getState().past.length > 0 ? useFM.getState().undo() : text?.undo());
+  const redo = () => (useFM.getState().future.length > 0 ? useFM.getState().redo() : text?.redo());
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -109,7 +115,7 @@ function Inner() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, rf]);
+  }, [rf, text]);
 
   const nodeTypes = useMemo(() => ({ feature: FeatureNode }), []);
   const edgeTypes = useMemo(() => ({ feature: FeatureEdge, constraint: ConstraintEdge }), []);
@@ -177,7 +183,7 @@ function Inner() {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodeClick={(_e, n) => select(n.id)}
-        onNodeContextMenu={noMenu}
+        onNodeContextMenu={(e, n) => { noMenu(e); select(n.id); }}
         onSelectionContextMenu={noMenu}
         onEdgeClick={(_e, edge) => selectEdge(edge.id)}
         onEdgeContextMenu={noMenu}
@@ -215,10 +221,14 @@ function Inner() {
 }
 
 /** `children` are drawn over the canvas, and can use React Flow's hooks. */
-export default function Canvas({ children }: { children?: ReactNode }) {
+export default function Canvas({ text, children }: {
+  /** Undoes the changes of the model, when it can be changed. */
+  text?: TextHistory;
+  children?: ReactNode;
+}) {
   return (
     <ReactFlowProvider>
-      <Inner />
+      <Inner text={text} />
       {children}
     </ReactFlowProvider>
   );

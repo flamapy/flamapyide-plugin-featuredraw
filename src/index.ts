@@ -1,7 +1,7 @@
 import { setSaveFile } from "./canvas/exporter";
 import { version } from "../package.json";
 import { makeDrawView } from "./DrawView";
-import type { Analysis, PluginContext } from "./ide";
+import type { Analysis, ModelEditor, PluginContext } from "./ide";
 import { createLastRun } from "./lastRun";
 import { resetCanvas } from "./canvas/store";
 import css from "./plugin.css?inline";
@@ -15,7 +15,7 @@ export default {
     engines: { pluginApi: "^1.2.0" },
     dependencies: ["flamapy.engine"],
     description:
-      "Draws the feature model in the usual notation, and marks what the operations find in it. Move the boxes, and export the drawing for a paper.",
+      "Draws the feature model in the usual notation, and marks what the operations find in it. Change the model from the drawing, move the boxes, and export it all for a paper.",
     authors: [{ name: "David Romero", affiliation: "Diverso Lab, Universidad de Sevilla" }],
     repository: "https://github.com/flamapy/flamapyide-plugin-featuredraw",
     homepage: "https://github.com/diverso-lab/featuredraw",
@@ -38,7 +38,7 @@ export default {
         id: "diversolab.featuredraw.view",
         title: "Draw",
         order: 15,
-        component: makeDrawView(ctx, analysis, lastRun),
+        component: makeDrawView(ctx, analysis, lastRun, ctx.services.tryGet<ModelEditor>("flamapy.engine.modelEditor")),
         async onBeforeOpen() {
           const validation = await analysis.ensureValidated();
           return validation?.valid

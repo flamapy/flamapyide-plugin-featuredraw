@@ -3,11 +3,12 @@ import Canvas from "./canvas/Canvas";
 import ExportPreviewModal, { type ExportOpts } from "./canvas/ExportPreviewModal";
 import { autoLayout } from "./canvas/layout";
 import { useFM, type FMNode } from "./canvas/store";
-import type { Analysis, PluginContext, TreeNode } from "./ide";
+import type { Analysis, ModelEditor, PluginContext, TreeNode } from "./ide";
 import type { LastRun } from "./lastRun";
 import { marksOf } from "./marks";
+import Editing from "./Editing";
 import MarksPanel from "./MarksPanel";
-import { constraintLines, modelFromTree } from "./model";
+import { constraintLines, modelFromTree, renamed } from "./model";
 
 type Position = { x: number; y: number };
 /** The boxes the user moved, by name, in the model with this root. */
@@ -29,7 +30,7 @@ const EXPORT_DEFAULTS: ExportOpts = {
 const button =
   "px-2.5 py-1.5 rounded-md bg-white border border-black/10 text-[12.5px] text-black/75 shadow-sm hover:bg-blue-50 hover:border-blue-300";
 
-export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: LastRun) {
+export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: LastRun, editor?: ModelEditor) {
   // The automatic place of each box: the ones that are elsewhere were moved by the user.
   let automatic = new Map<string, Position>();
 
@@ -37,14 +38,24 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: La
     const model = modelFromTree(root, constraints);
     const laid = autoLayout(model.nodes, model.edges);
     automatic = new Map(laid.map((node) => [node.data.name, node.position]));
+    const { nodes: before, selectedId } = useFM.getState();
+    const oldName = renamed(before.map((node) => node.data.name), laid.map((node) => node.data.name));
+    const selected = before.find((node) => node.id === selectedId)?.data.name;
     const moved = ctx.settings.get<Moved | null>("moved", null);
-    const positions = moved?.root === root.name ? moved.positions : {};
+    const positions = moved && moved.root === (oldName.get(root.name) ?? root.name) ? moved.positions : {};
+    // Boxes without a size are hidden until they are measured: the ones there would blink.
+    const measured = new Map(before.map((node) => [node.id, node.measured]));
+    const nodes = laid.map((node) => {
+      const name = oldName.get(node.data.name) ?? node.data.name;
+      return { ...node, measured: measured.get(node.id), position: positions[name] ?? node.position, selected: name === selected };
+    });
     const routes = new Map(useFM.getState().constraints.map((c) => [c.expr, c.route]));
     useFM.setState({
       ...model,
-      nodes: laid.map((node) => ({ ...node, position: positions[node.data.name] ?? node.position })),
+      nodes,
       constraints: model.constraints.map((c) => ({ ...c, route: routes.get(c.expr) })),
-      selectedId: null,
+      selectedId: nodes.find((node) => node.selected)?.id ?? null,
+      renamingId: null,
       selectedEdgeId: null,
       // Undo only undoes moves: never back to another model.
       past: [],
@@ -61,11 +72,17 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: La
     ctx.settings.set<Moved>("moved", { root: nodes[0].data.name, positions });
   };
 
+  const { undo, redo } = ctx.shell.documents;
+  const text = editor && undo && redo ? { undo, redo } : undefined;
+
   return function DrawView() {
     // The names in the drawing; null until there is one.
     const [names, setNames] = useState<ReadonlySet<string> | null>(null);
     const run = useSyncExternalStore(lastRun.subscribe, lastRun.get);
     const [error, setError] = useState<string | null>(null);
+    // The text has errors: the drawing is of the model before them.
+    const [outdated, setOutdated] = useState(false);
+    const [problem, setProblem] = useState<string | null>(null);
     const [exporting, setExporting] = useState(false);
     const [exportOpts, setExportOpts] = useState<ExportOpts>(() => ({
       ...EXPORT_DEFAULTS,
@@ -77,7 +94,9 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: La
     useEffect(() => {
       let latest = 0;
       const load = () => {
-        if (analysis.validation && !analysis.validation.valid) return;
+        const valid = analysis.validation?.valid !== false;
+        setOutdated(!valid);
+        if (!valid) return;
         const request = ++latest;
         const constraints = constraintLines(ctx.shell.documents.getText());
         analysis
@@ -104,6 +123,22 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: La
       if (names && !dragging) rememberMoved(nodes);
     }, [names, dragging, nodes]);
 
+    const change = useCallback(async (run: () => Promise<void> | void) => {
+      setProblem(null);
+      try {
+        await run();
+        return true;
+      } catch (reason) {
+        setProblem(reason instanceof Error ? reason.message : String(reason));
+        return false;
+      }
+    }, []);
+    useEffect(() => {
+      if (!editor) return;
+      useFM.setState({ rename: (feature, newName) => void change(() => editor.renameFeature(feature, newName)) });
+      return () => useFM.setState({ rename: null, renamingId: null });
+    }, [change]);
+
     const marks = useMemo(() => (run && names ? marksOf(run, names) : null), [run, names]);
     useEffect(() => {
       const highlights = new Map<string, string>();
@@ -125,11 +160,25 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: La
     return (
       <div className="featuredraw" style={{ position: "relative", width: "100%", height: "100%" }}>
         <div className="absolute inset-0 bg-[#f6f7f9] text-[#111418]">
-          <Canvas>
+          <Canvas text={text}>
+            {editor && <Editing editor={editor} change={change} />}
             {marks && (
               <MarksPanel marks={marks} exact={run?.result.provenance?.exact !== false} onClear={lastRun.clear} />
             )}
           </Canvas>
+          {(problem || outdated) && (
+            <div
+              role="alert"
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-[70%] px-3 py-2 rounded-md bg-white border border-red-300 shadow-md text-[12.5px] text-red-800 flex gap-3"
+            >
+              {problem ?? "The text of the model has errors. The drawing shows the model before them."}
+              {problem && (
+                <button type="button" className="text-black/60 hover:underline" onClick={() => setProblem(null)}>
+                  Close
+                </button>
+              )}
+            </div>
+          )}
           <div className="absolute top-3 right-3 z-10 flex gap-1.5">
             {constraints.length > 0 && (
               <button type="button" className={button} onClick={toggleHideConstraints}>

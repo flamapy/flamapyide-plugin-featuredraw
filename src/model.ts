@@ -89,6 +89,12 @@ export function modelFromTree(root: TreeNode, constraints: string[]): Model {
   return model;
 }
 
+/** The old name of the feature with another one, when that is all that changed. */
+export function renamed(before: string[], after: string[]): Map<string, string> {
+  const changed = before.length === after.length ? after.flatMap((name, i) => (name === before[i] ? [] : [i])) : [];
+  return new Map(changed.length === 1 ? [[after[changed[0]], before[changed[0]]]] : []);
+}
+
 /** The lines of the `constraints` block, as they are written and without comments. */
 export function constraintLines(uvl: string): string[] {
   // Names and texts in quotes can have what looks like a comment.
