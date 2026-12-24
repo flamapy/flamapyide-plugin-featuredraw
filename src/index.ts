@@ -1,8 +1,9 @@
-import { setSaveFile } from "@/lib/exporter";
+import { setSaveFile } from "./canvas/exporter";
 import { version } from "../package.json";
 import { makeDrawView } from "./DrawView";
 import type { Analysis, PluginContext } from "./ide";
 import { createLastRun } from "./lastRun";
+import { resetCanvas } from "./canvas/store";
 import css from "./plugin.css?inline";
 
 /** FeatureDraw as a remote plugin of the flamapy IDE: the canvas, with flamapy's model. */
@@ -25,6 +26,7 @@ export default {
     style.textContent = css;
     document.head.append(style);
     setSaveFile(ctx.shell.files.save);
+    resetCanvas();
 
     const analysis = ctx.services.get<Analysis>("flamapy.engine.analysis");
     const lastRun = createLastRun(ctx);

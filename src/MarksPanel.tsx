@@ -1,5 +1,5 @@
 import { useReactFlow } from "@xyflow/react";
-import { useFM } from "@/lib/store";
+import { useFM } from "./canvas/store";
 import type { Mark } from "./marks";
 
 const link = "text-blue-600 hover:underline";

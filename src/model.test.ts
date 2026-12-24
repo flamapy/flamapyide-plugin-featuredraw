@@ -1,20 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TreeNode } from "./ide";
 import { constraintLines, modelFromTree } from "./model";
-
-const feature = (name: string, extra: Partial<TreeNode["attributes"]> = {}, children?: TreeNode[]): TreeNode => ({
-  name,
-  attributes: {
-    isAbstract: false,
-    featureType: "Boolean",
-    isMultifeature: false,
-    featureCardinality: { min: 1, max: 1 },
-    attributes: [],
-    relations: [],
-    ...extra,
-  },
-  children,
-});
+import { feature } from "./testTree";
 
 describe("the model of the canvas", () => {
   it("has the groups of the tree, also several in one feature", () => {

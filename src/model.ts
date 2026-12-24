@@ -1,5 +1,5 @@
-import type { FMEdge, FMNode } from "@/lib/store";
-import type { Constraint, FeatureType, Group } from "@/lib/types";
+import type { FMEdge, FMNode } from "./canvas/store";
+import type { Constraint, FeatureType, Group } from "./canvas/types";
 import type { TreeNode } from "./ide";
 
 export type Model = {

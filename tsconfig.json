@@ -16,12 +16,7 @@
     "jsx": "react-jsx",
     "types": [
       "node"
-    ],
-    "paths": {
-      "@/*": [
-        "./featuredraw/src/*"
-      ]
-    }
+    ]
   },
   "include": [
     "src",

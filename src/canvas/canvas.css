@@ -1,0 +1,14 @@
+/* The canvas. */
+
+/* React Flow base overrides */
+.react-flow__attribution { display: none; }
+.react-flow__edge-path { stroke: #111418; stroke-width: 2.5; }
+.react-flow__edge.selected .react-flow__edge-path { stroke: #2b6cff; stroke-width: 3; }
+
+/* Mandatory / optional markers on edges */
+.fm-marker-mandatory { fill: #111418; stroke: #111418; }
+.fm-marker-optional  { fill: #ffffff; stroke: #111418; }
+
+/* Group arcs */
+.fm-arc { fill: none; stroke: #111418; stroke-width: 2.5; }
+.fm-arc.filled { fill: #11141822; }

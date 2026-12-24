@@ -1,4 +1,0 @@
-[submodule "featuredraw"]
-	path = featuredraw
-	url = https://github.com/diverso-lab/featuredraw.git
-	branch = ide-plugin

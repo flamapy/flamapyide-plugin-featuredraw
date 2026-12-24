@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import Canvas from "@/components/Canvas";
-import ExportPreviewModal, { type ExportOpts } from "@/components/ExportPreviewModal";
-import { autoLayout } from "@/lib/layout";
-import { useFM, type FMNode } from "@/lib/store";
+import Canvas from "./canvas/Canvas";
+import ExportPreviewModal, { type ExportOpts } from "./canvas/ExportPreviewModal";
+import { autoLayout } from "./canvas/layout";
+import { useFM, type FMNode } from "./canvas/store";
 import type { Analysis, PluginContext, TreeNode } from "./ide";
 import type { LastRun } from "./lastRun";
 import { marksOf } from "./marks";
@@ -44,7 +44,6 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: La
       ...model,
       nodes: laid.map((node) => ({ ...node, position: positions[node.data.name] ?? node.position })),
       constraints: model.constraints.map((c) => ({ ...c, route: routes.get(c.expr) })),
-      readOnly: true,
       selectedId: null,
       selectedEdgeId: null,
       // Undo only undoes moves: never back to another model.

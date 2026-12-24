@@ -27,7 +27,7 @@ in the Plugins view.
 ## Build it
 
 ```bash
-git clone --recurse-submodules https://github.com/flamapy/flamapyide-plugin-featuredraw.git
+git clone https://github.com/flamapy/flamapyide-plugin-featuredraw.git
 cd flamapyide-plugin-featuredraw
 npm install
 npm test
@@ -40,12 +40,12 @@ Pages.
 
 ## How it is made
 
-- `featuredraw/` is a git submodule with the canvas and the export. Fix those there, and then
-  update the submodule.
+- `src/canvas/` draws and exports: the canvas of FeatureDraw, by David Romero, which came from
+  [its repository](https://github.com/diverso-lab/featuredraw) at commit `934b194` and is now
+  maintained here.
 - `src/index.ts` registers the plugin, `src/DrawView.tsx` is the tab, and `src/model.ts` turns the
   tree of flamapy into the model of the canvas.
 - `src/marks.ts` decides which features an operation marks.
-- `src/storage.ts` replaces FeatureDraw's autosave: the model lives in the IDE.
 - [How to write plugins for the IDE](https://github.com/flamapy/flamapy-ide/blob/develop/docs/plugin-authoring.md)
 
 ## License
