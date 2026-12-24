@@ -1,9 +1,10 @@
-# FeatureDraw plugin for the flamapy IDE
+# FeatureDraw plugin for the flamapy IDE and VS Code
 
 [How to use it](https://www.flamapy.org/flamapyide-plugin-featuredraw/)
 
-Adds a **Draw** tab to [flamapy-ide](https://github.com/flamapy/flamapy-ide): the model of the
-editor on the canvas of [FeatureDraw](https://github.com/diverso-lab/featuredraw), by David Romero.
+Adds a **Draw** tab to the web IDE of flamapy ([flamapy-ide](https://github.com/flamapy/flamapy-ide))
+and to its [extension for VS Code](https://github.com/flamapy/vscode_extension): the model of the editor
+on the canvas of [FeatureDraw](https://github.com/diverso-lab/featuredraw), by David Romero.
 
 - flamapy reads the model, so everything it accepts can be drawn: groups, cardinalities, types,
   attributes and constraints.
@@ -17,15 +18,19 @@ editor on the canvas of [FeatureDraw](https://github.com/diverso-lab/featuredraw
 
 ## Use it
 
-In the IDE, open the Plugins view (puzzle icon), allow loading plugins from a URL, and load:
+The same file works in the web IDE and in VS Code. In both, it is installed from its address:
 
 ```
 https://www.flamapy.org/flamapyide-plugin-featuredraw/featuredraw.js
 ```
 
-The plugin needs version 1.2 of the IDE's plugin API, which the
-[preview of the IDE](https://ide-preview.flamapy.org/) has. Changing the model needs version 1.3:
-without it, the plugin only draws. An older IDE says so in the Plugins view.
+- **Web IDE**: open the Plugins view (puzzle icon), allow loading plugins from a URL, and load it.
+  It needs version 1.2 of the IDE's plugin API, which the
+  [preview of the IDE](https://ide-preview.flamapy.org/) has. Changing the model needs version 1.3:
+  without it, the plugin only draws. An older IDE says so in the Plugins view.
+- **VS Code**: with [Flamapy IDE for VS Code](https://marketplace.visualstudio.com/items?itemName=diversolab.flamapy)
+  1.1 or later, open a model, run **Flamapy: Manage Plugins…** and choose *Install a Plugin from its
+  Address…*. There, renaming a feature also changes the configurations and the templates.
 
 ## Build it
 
@@ -38,7 +43,7 @@ npm run build   # writes dist/
 npm run serve   # serves it at http://localhost:4180/featuredraw.js
 ```
 
-Load that address in the IDE in the same way. Each push to `main` publishes the plugin on GitHub
+Load that address in the IDE or in VS Code in the same way. Each push to `main` publishes the plugin on GitHub
 Pages.
 
 ## How it is made

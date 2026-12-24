@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FeatureDraw plugin for the flamapy IDE</title>
+    <title>FeatureDraw plugin for the flamapy IDE and VS Code</title>
     <link rel="icon" href="data:," />
     <meta name="description" content="Draw a feature model, change it from the drawing, and see the results of its analysis in it." />
     <style>
@@ -41,6 +41,7 @@
       main { max-width: 860px; margin: 0 auto; padding: 56px 20px 40px; }
       h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; }
       h2 { font-size: 22px; margin: 48px 0 12px; }
+      h3 { font-size: 18px; margin: 28px 0 8px; }
       p { margin: 0 0 14px; }
       a { color: var(--blue); }
       .lead { font-size: 19px; color: var(--soft); }
@@ -83,28 +84,43 @@
   </head>
   <body>
     <main>
-      <h1>FeatureDraw plugin for the flamapy IDE</h1>
+      <h1>FeatureDraw plugin for the flamapy IDE and VS Code</h1>
       <p class="lead">
-        It adds a Draw tab to the IDE. There you see your feature model as a diagram, change it, find
+        It adds a Draw tab to the web IDE of flamapy and to its extension for VS Code. There you see your feature model as a diagram, change it, find
         the features that an analysis reports, and export it for a paper.
       </p>
 
-      <h2 id="load">Load it in the IDE</h2>
+      <h2 id="load">Install it</h2>
+      <p>The same plugin works in the web IDE and in VS Code. In both, you install it from this address:</p>
+      <div class="address">
+        <code id="address">https://www.flamapy.org/flamapyide-plugin-featuredraw/featuredraw.js</code>
+        <button type="button" id="copy">Copy</button>
+      </div>
+
+      <h3 id="web">In the web IDE</h3>
       <ol>
         <li>Open the <a href="https://ide-preview.flamapy.org/">preview of the flamapy IDE</a>.</li>
         <li>Open the Plugins view, the puzzle icon on the left, and allow loading plugins from a URL.</li>
-        <li>
-          Paste this address and load it:
-          <div class="address">
-            <code id="address">https://www.flamapy.org/flamapyide-plugin-featuredraw/featuredraw.js</code>
-            <button type="button" id="copy">Copy</button>
-          </div>
-        </li>
+        <li>Paste the address and load it.</li>
         <li>Open a model, and then the Draw tab.</li>
       </ol>
+      <p>If the IDE is too old for the plugin, the Plugins view says so.</p>
+
+      <h3 id="vscode">In VS Code</h3>
+      <ol>
+        <li>
+          Install <a href="https://marketplace.visualstudio.com/items?itemName=diversolab.flamapy">Flamapy IDE for VS Code</a>,
+          version 1.1 or later.
+        </li>
+        <li>Open a model, a <code>.uvl</code> file.</li>
+        <li>Press <kbd>F1</kbd>, run <b>Flamapy: Manage Plugins…</b>, and choose <b>Install a Plugin from its Address…</b></li>
+        <li>Paste the address. The drawing opens next to the text.</li>
+      </ol>
+      <p><b>Flamapy: Open the Plugins</b> opens it again.</p>
+
       <p>
-        Your model stays in your browser: the plugin draws what the IDE has read there, and sends
-        nothing anywhere. If the IDE is too old for the plugin, the Plugins view says so.
+        Your model stays on your computer: the plugin draws what the IDE has read there, and sends
+        nothing anywhere.
       </p>
 
       <figure>
@@ -117,7 +133,7 @@
       <div class="table">
         <table>
           <tr><th>To</th><th>Do this</th></tr>
-          <tr><td>Rename it</td><td>Double click its name, or press <kbd>F2</kbd>. The constraints get the new name too.</td></tr>
+          <tr><td>Rename it</td><td>Double click its name, or press <kbd>F2</kbd>. The constraints get the new name too. In VS Code, also the configurations and the templates.</td></tr>
           <tr><td>Add a feature</td><td>Choose <b>Add below…</b>, write its name, and pick its group: <code>mandatory</code>, <code>optional</code>, <code>or</code> or <code>alternative</code>.</td></tr>
           <tr><td>Make it mandatory or optional</td><td>Use the button with that name. Features in other groups, such as <code>alternative</code>, do not have it.</td></tr>
           <tr><td>Delete it</td><td>Press <kbd>Delete</kbd>. If other features or constraints go with it, you see them first.</td></tr>
@@ -125,7 +141,7 @@
         </table>
       </div>
       <p>
-        The drawing and the text in the Source tab are the same model. A change in the drawing
+        The drawing and the text (the Source tab, or the editor of VS Code) are the same model. A change in the drawing
         rewrites only the lines it affects, so your comments stay, and what you write in the text
         shows up in the drawing. While the text has errors, the drawing keeps the last model without
         them and cannot change it.
@@ -133,7 +149,7 @@
       <p>Group types, constraints, attributes and the parent of a feature are changed in the text for now.</p>
 
       <h2 id="results">See the results of an analysis</h2>
-      <p>Run an operation from the menus of the IDE, and the Draw tab marks the features in its result:</p>
+      <p>Run an operation of flamapy, and the Draw tab marks the features in its result:</p>
       <ul>
         <li><span class="red">Red</span> for dead features, which no product can have.</li>
         <li><span class="orange">Orange</span> for false optional ones, which look optional but are not.</li>
@@ -144,6 +160,11 @@
       <figure>
         <img src="marks.png" width="1200" height="760" alt="The same model after looking for dead features. The dead one has a red border, and a panel names it." />
         <figcaption>The result of Dead features.</figcaption>
+      </figure>
+
+      <figure>
+        <img src="vscode.png" width="1500" height="950" alt="VS Code with the text of a model on the left and its drawing on the right. The core features are green in the drawing, and a panel below lists them." />
+        <figcaption>The result of Core features, in VS Code.</figcaption>
       </figure>
 
       <h2 id="export">Arrange and export it</h2>
