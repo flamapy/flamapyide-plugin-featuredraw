@@ -5,6 +5,9 @@ editor on the canvas of [FeatureDraw](https://github.com/diverso-lab/featuredraw
 
 - flamapy reads the model, so everything it accepts can be drawn: groups, cardinalities, types,
   attributes and constraints.
+- Run an operation of the IDE and see its result in the drawing: dead features in red, false
+  optional ones in orange, and other lists of features (core, leaf, a configuration...) in
+  green. **Go to** shows them in a large model. The marks go when the model changes.
 - Move the boxes and search features. The IDE remembers where you put them.
 - Export to SVG, PNG, JPG and PDF, with a legend and the constraints.
 - The model itself is changed in the editor of the IDE.
@@ -23,8 +26,8 @@ npm run serve   # serves it at http://localhost:4180/featuredraw.js
 In the IDE, open the Plugins view (puzzle icon), allow loading plugins from a URL, and load that
 address. To publish the plugin, serve `dist/` from any static site that sends CORS headers.
 
-The plugin needs an IDE whose feature tree says how the features are grouped (`relations`, on its
-`develop` branch since December 2026). With an older one, the tab says so.
+The plugin needs version 1.2 of the IDE's plugin API: its `develop` branch since December 2026.
+An older IDE says so in the Plugins view.
 
 ## How it is made
 
@@ -32,6 +35,7 @@ The plugin needs an IDE whose feature tree says how the features are grouped (`r
   update the submodule.
 - `src/index.ts` registers the plugin, `src/DrawView.tsx` is the tab, and `src/model.ts` turns the
   tree of flamapy into the model of the canvas.
+- `src/marks.ts` decides which features an operation marks.
 - `src/storage.ts` replaces FeatureDraw's autosave: the model lives in the IDE.
 - [How to write plugins for the IDE](https://github.com/flamapy/flamapy-ide/blob/develop/docs/plugin-authoring.md)
 

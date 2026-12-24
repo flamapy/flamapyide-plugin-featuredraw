@@ -30,9 +30,25 @@ export interface Analysis {
   getFeatureTree(): Promise<unknown>;
 }
 
+/** The result of an operation, as the IDE shows it. */
+export interface OperationRun {
+  /** For flamapy's own operations, their method: `dead_features`... */
+  id: string;
+  label: string;
+  args: Record<string, unknown>;
+  result: (
+    | { kind: "text"; value: string }
+    | { kind: "json"; value: unknown }
+    | { kind: "table"; columns: string[]; rows: unknown[][] }
+    | { kind: "configuration"; selected: string[] }
+    | { kind: "configurations" }
+  ) & { provenance?: { exact: boolean } };
+}
+
 export interface PluginContext {
   shell: {
-    documents: { getText(): string };
+    documents: { getText(): string; onDidChange(listener: () => void): Disposable };
+    operations: { onDidRun(listener: (run: OperationRun) => void): Disposable };
     views: {
       register(view: {
         id: string;

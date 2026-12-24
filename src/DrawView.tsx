@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Canvas from "@/components/Canvas";
 import ExportPreviewModal, { type ExportOpts } from "@/components/ExportPreviewModal";
 import { autoLayout } from "@/lib/layout";
 import { useFM, type FMNode } from "@/lib/store";
 import type { Analysis, PluginContext, TreeNode } from "./ide";
+import type { LastRun } from "./lastRun";
+import { marksOf } from "./marks";
+import MarksPanel from "./MarksPanel";
 import { constraintLines, modelFromTree } from "./model";
 
 type Position = { x: number; y: number };
@@ -26,7 +29,7 @@ const EXPORT_DEFAULTS: ExportOpts = {
 const button =
   "px-2.5 py-1.5 rounded-md bg-white border border-black/10 text-[12.5px] text-black/75 shadow-sm hover:bg-blue-50 hover:border-blue-300";
 
-export function makeDrawView(ctx: PluginContext, analysis: Analysis) {
+export function makeDrawView(ctx: PluginContext, analysis: Analysis, lastRun: LastRun) {
   // The automatic place of each box: the ones that are elsewhere were moved by the user.
   let automatic = new Map<string, Position>();
 
@@ -60,7 +63,9 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis) {
   };
 
   return function DrawView() {
-    const [ready, setReady] = useState(false);
+    // The names in the drawing; null until there is one.
+    const [names, setNames] = useState<ReadonlySet<string> | null>(null);
+    const run = useSyncExternalStore(lastRun.subscribe, lastRun.get);
     const [error, setError] = useState<string | null>(null);
     const [exporting, setExporting] = useState(false);
     const [exportOpts, setExportOpts] = useState<ExportOpts>(() => ({
@@ -82,7 +87,7 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis) {
             if (request !== latest) return;
             show(tree as TreeNode, constraints);
             setError(null);
-            setReady(true);
+            setNames(new Set(automatic.keys()));
           })
           .catch((reason) => {
             if (request === latest) setError(reason instanceof Error ? reason.message : String(reason));
@@ -97,12 +102,21 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis) {
     }, []);
 
     useEffect(() => {
-      if (ready && !dragging) rememberMoved(nodes);
-    }, [ready, dragging, nodes]);
+      if (names && !dragging) rememberMoved(nodes);
+    }, [names, dragging, nodes]);
+
+    const marks = useMemo(() => (run && names ? marksOf(run, names) : null), [run, names]);
+    useEffect(() => {
+      const highlights = new Map<string, string>();
+      for (const { color, features } of marks ?? []) {
+        for (const feature of features) highlights.set(feature, color);
+      }
+      useFM.setState({ highlights });
+    }, [marks]);
 
     const closeExport = useCallback(() => setExporting(false), []);
 
-    if (error || !ready) {
+    if (error || !names) {
       return (
         <div className="featuredraw flex-1 flex items-center justify-center text-sm text-gray-500">
           {error ?? "Drawing the model…"}
@@ -112,7 +126,11 @@ export function makeDrawView(ctx: PluginContext, analysis: Analysis) {
     return (
       <div className="featuredraw" style={{ position: "relative", width: "100%", height: "100%" }}>
         <div className="absolute inset-0 bg-[#f6f7f9] text-[#111418]">
-          <Canvas />
+          <Canvas>
+            {marks && (
+              <MarksPanel marks={marks} exact={run?.result.provenance?.exact !== false} onClear={lastRun.clear} />
+            )}
+          </Canvas>
           <div className="absolute top-3 right-3 z-10 flex gap-1.5">
             {constraints.length > 0 && (
               <button type="button" className={button} onClick={toggleHideConstraints}>
