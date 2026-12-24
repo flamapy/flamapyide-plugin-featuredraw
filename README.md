@@ -12,7 +12,19 @@ editor on the canvas of [FeatureDraw](https://github.com/diverso-lab/featuredraw
 - Export to SVG, PNG, JPG and PDF, with a legend and the constraints.
 - The model itself is changed in the editor of the IDE.
 
-## Build and try it
+## Use it
+
+In the IDE, open the Plugins view (puzzle icon), allow loading plugins from a URL, and load:
+
+```
+https://www.flamapy.org/flamapyide-plugin-featuredraw/featuredraw.js
+```
+
+The plugin needs version 1.2 of the IDE's plugin API, which the
+[preview of the IDE](https://ide-preview.flamapy.org/) has since `v3.1.0.dev0`. An older IDE says so
+in the Plugins view.
+
+## Build it
 
 ```bash
 git clone --recurse-submodules https://github.com/flamapy/flamapyide-plugin-featuredraw.git
@@ -23,11 +35,8 @@ npm run build   # writes dist/
 npm run serve   # serves it at http://localhost:4180/featuredraw.js
 ```
 
-In the IDE, open the Plugins view (puzzle icon), allow loading plugins from a URL, and load that
-address. To publish the plugin, serve `dist/` from any static site that sends CORS headers.
-
-The plugin needs version 1.2 of the IDE's plugin API: its `develop` branch since December 2026.
-An older IDE says so in the Plugins view.
+Load that address in the IDE in the same way. Each push to `main` publishes the plugin on GitHub
+Pages.
 
 ## How it is made
 
